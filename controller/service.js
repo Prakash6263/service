@@ -412,13 +412,23 @@ async function updateAdminService(req, res) {
     }
 
     const data = jwt_decode(req.headers.token)
-    const { id, role } = data
+    const { id: adminId, role } = data
 
     // Check if user is admin
-    if (!id || role !== "Admin") {
+    if (!adminId || role !== "Admin") {
       return res.status(401).json({
         status: false,
         message: "Unauthorized - Admin access required",
+      })
+    }
+
+    // Get the service ID from the URL params
+    const serviceId = req.params.id
+
+    if (!serviceId || !mongoose.Types.ObjectId.isValid(serviceId)) {
+      return res.status(400).json({
+        status: false,
+        message: "Valid service ID is required in URL",
       })
     }
 
@@ -548,7 +558,7 @@ async function updateAdminService(req, res) {
     ========================== */
     const updatedService = await adminservices
       .findByIdAndUpdate(
-        id,
+        serviceId,
         {
           base_service_id,
           companies: parsedCompanies,
